@@ -3,8 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabaseClient';
 import { motion, AnimatePresence } from 'framer-motion';
-import CommentSection from '../components/CommentSection';
-
 
 const Vote = ({ user, setShowAuthModal }) => {
   const { categoryId } = useParams();
@@ -14,7 +12,7 @@ const Vote = ({ user, setShowAuthModal }) => {
   const [selected, setSelected] = useState({ 1: null, 2: null, 3: null });
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [detailPlayer, setDetailPlayer] = useState(null); 
+  const [activePosition, setActivePosition] = useState('ALL');
 
   useEffect(() => {
     fetchMetadata();
@@ -36,13 +34,10 @@ const Vote = ({ user, setShowAuthModal }) => {
     if (count > 0) {
       // alert('이미 투표하셨습니다! 랭킹 페이지로 이동합니다.');
       // navigate('/ranking');
-      // For now, let's just log it or show a message, maybe allow them to see their vote?
-      // MVP: Redirect only if strict. Let's redirect for now.
     }
   };
 
   const fetchMetadata = async () => {
-    // ... existing logic ...
     try {
       const { data: catData } = await supabase
         .from('categories')
@@ -66,7 +61,6 @@ const Vote = ({ user, setShowAuthModal }) => {
   };
 
   const handleSelect = (playerId) => {
-    // ... existing logic ...
     const existingRank = Object.keys(selected).find(rank => selected[rank] === playerId);
     if (existingRank) {
       setSelected(prev => ({ ...prev, [existingRank]: null }));
@@ -88,7 +82,7 @@ const Vote = ({ user, setShowAuthModal }) => {
 
     setSubmitting(true);
     
-    // 2. Duplicate Check (Double check before insert)
+    // 2. Duplicate Check
     const { count } = await supabase
       .from('votes')
       .select('*', { count: 'exact', head: true })
@@ -120,27 +114,46 @@ const Vote = ({ user, setShowAuthModal }) => {
     setSubmitting(false);
   };
 
-  if (loading) return <div className="text-center py-20 animate-pulse text-gold">Loading Arena...</div>;
-  if (!category) return <div className="text-center py-20 text-red-500">Category not found</div>;
+  if (loading) return <div className="text-center py-20 animate-pulse text-gold">선수 데이터 로딩 중...</div>;
+  if (!category) return <div className="text-center py-20 text-red-500">카테고리를 찾을 수 없습니다</div>;
 
   const isFull = selected[1] && selected[2] && selected[3];
+  
+  // Filter players based on activePosition
+  const filteredPlayers = players.filter(p => activePosition === 'ALL' || p.position === activePosition);
 
   return (
     <div className="pb-24">
       <div className="text-center mb-8">
         <div className="text-6xl mb-2">{category.icon}</div>
         <h1 className="text-3xl font-bold uppercase tracking-wider text-shadow">{category.name} G.O.A.T</h1>
-        <p className="text-slate-400 mt-2">Select your Top 3 Legends in order</p>
+        <p className="text-slate-400 mt-2">최고의 레전드 3명을 순서대로 선택하세요</p>
+      </div>
+
+      {/* Position Filter Tabs */}
+      <div className="flex justify-center gap-2 mb-6 sticky top-[130px] z-30 py-2 bg-slate-900/95 backdrop-blur">
+        {['ALL', 'FW', 'MF', 'DF', 'GK'].map(pos => (
+          <button
+            key={pos}
+            onClick={() => setActivePosition(pos)}
+            className={`px-4 py-1.5 rounded-full text-sm font-bold border transition-all
+              ${activePosition === pos 
+                ? 'bg-gold text-slate-900 border-gold shadow-glow' 
+                : 'bg-slate-800 text-slate-400 border-slate-700 hover:border-slate-500 hover:text-white'}`}
+          >
+            {pos}
+          </button>
+        ))}
       </div>
 
       {/* Selection Status Bar (Sticky) */}
-      <div className="sticky top-16 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-700 py-4 mb-6">
+      <div className="sticky top-16 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-700 py-4 mb-6 transition-all">
         <div className="flex justify-center gap-4">
           {[1, 2, 3].map(rank => {
             const player = players.find(p => p.id === selected[rank]);
             return (
               <div key={rank} className={`flex flex-col items-center w-24 ${player ? 'text-gold' : 'text-slate-600'}`}>
-                <span className="text-xs font-bold mb-1">{rank === 1 ? '🥇 1st (5pts)' : rank === 2 ? '🥈 2nd (3pts)' : '🥉 3rd (1pt)'}</span>
+                <span className="text-xs font-bold mb-1">{rank === 1 ? '🥇 1위 (5점)' : rank === 2 ? '🥈 2위 (3점)' : '🥉 3위 (1점)'}</span>
                 <div className={`w-12 h-12 rounded-full border-2 flex items-center justify-center overflow-hidden bg-slate-800 ${player ? 'border-gold' : 'border-slate-700'}`}>
                   {player ? (
                     <img src={player.image_url} alt={player.name} className="w-full h-full object-cover" />
@@ -148,7 +161,7 @@ const Vote = ({ user, setShowAuthModal }) => {
                     <span className="text-xl text-slate-700 font-bold">{rank}</span>
                   )}
                 </div>
-                <span className="text-[10px] mt-1 truncate w-full text-center">{player ? player.name : 'Select'}</span>
+                <span className="text-[10px] mt-1 truncate w-full text-center">{player ? player.name : '선택'}</span>
               </div>
             );
           })}
@@ -157,8 +170,8 @@ const Vote = ({ user, setShowAuthModal }) => {
 
       {/* Players Grid */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <AnimatePresence>
-          {players.map(player => {
+        <AnimatePresence mode='popLayout'>
+          {filteredPlayers.map(player => {
             const rank = Object.keys(selected).find(k => selected[k] === player.id);
             const isSelected = !!rank;
             
@@ -168,6 +181,7 @@ const Vote = ({ user, setShowAuthModal }) => {
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
                 whileTap={{ scale: 0.95 }}
                 className={`relative p-4 rounded-xl border-2 cursor-pointer transition-all ${isSelected ? 'border-gold bg-gold/10' : 'border-slate-700 bg-slate-800 hover:border-slate-500'}`}
                 onClick={() => handleSelect(player.id)}
@@ -176,7 +190,8 @@ const Vote = ({ user, setShowAuthModal }) => {
                 <button 
                     onClick={(e) => {
                         e.stopPropagation();
-                        setDetailPlayer(player);
+                        // Navigate to detail page
+                        navigate(`/player/${player.id}`);
                     }}
                     className="absolute top-2 left-2 z-20 w-6 h-6 rounded-full bg-slate-700 text-slate-300 hover:bg-gold hover:text-black flex items-center justify-center font-serif italic font-bold border border-slate-600 transition-colors"
                 >
@@ -187,7 +202,7 @@ const Vote = ({ user, setShowAuthModal }) => {
                 {player.is_active && (
                   <div className="absolute top-2 right-2 bg-green-500/20 text-green-400 text-[10px] font-bold px-2 py-0.5 rounded-full border border-green-500/50 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"></span>
-                    ACTIVE
+                    현역
                   </div>
                 )}
                 
@@ -208,12 +223,29 @@ const Vote = ({ user, setShowAuthModal }) => {
                   
                   {/* Stats Mini View */}
                   <div className="w-full text-[10px] text-slate-500 bg-slate-900/50 rounded p-2 text-left space-y-1">
-                    {player.stats && Object.entries(player.stats).slice(0, 3).map(([key, val]) => (
-                      <div key={key} className="flex justify-between">
-                        <span>{key}</span>
-                        <span className="text-slate-300 font-mono">{val}</span>
-                      </div>
-                    ))}
+                    {player.stats && Object.entries(player.stats).slice(0, 3).map(([key, val]) => {
+                       // Mapping for display key
+                       let displayKey = key;
+                       if (key === 'GPG' || key === 'GPG (Goals Per Game)') displayKey = '경기당 득점';
+                       else if (key === 'Matches') displayKey = '경기 수';
+                       else if (key === 'Goals') displayKey = '득점';
+                       else if (key === 'Assists') displayKey = '어시스트';
+                       // ... simple mapping for mini view or just leave as is if not critical
+                       
+                       // Value formatting for active players
+                       let displayVal = val;
+                       const isCumulative = ['Matches', 'Goals', 'Assists', 'Clean Sheets', 'Key Passes', 'Interceptions', 'League Titles', 'Total Trophies'].includes(key);
+                       if (player.is_active && isCumulative && typeof val === 'number') {
+                           displayVal = `${val}+`;
+                       }
+
+                       return (
+                          <div key={key} className="flex justify-between">
+                            <span className="truncate pr-2">{displayKey}</span>
+                            <span className="text-slate-300 font-mono shrink-0">{displayVal}</span>
+                          </div>
+                       );
+                    })}
                   </div>
                 </div>
               </motion.div>
@@ -221,79 +253,6 @@ const Vote = ({ user, setShowAuthModal }) => {
           })}
         </AnimatePresence>
       </div>
-
-      {/* Detail Modal */}
-      <AnimatePresence>
-        {detailPlayer && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
-            onClick={() => setDetailPlayer(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl relative"
-              onClick={e => e.stopPropagation()}
-            >
-              <button 
-                onClick={() => setDetailPlayer(null)}
-                className="absolute top-4 right-4 z-10 w-8 h-8 bg-black/50 rounded-full text-white flex items-center justify-center hover:bg-gold hover:text-black transition-colors"
-              >
-                ✕
-              </button>
-              
-              <div className="h-48 relative">
-                <img src={detailPlayer.image_url} alt={detailPlayer.name} className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent"></div>
-                <div className="absolute bottom-4 left-6">
-                  <h2 className="text-3xl font-black italic text-shadow">{detailPlayer.name}</h2>
-                  <p className="text-gold font-bold">{detailPlayer.team}</p>
-                </div>
-              </div>
-
-              <div className="p-6">
-                <p className="text-slate-300 mb-6 leading-relaxed italic border-l-4 border-gold pl-4">
-                  "{detailPlayer.description}"
-                </p>
-
-
-                <div className="grid grid-cols-2 gap-4">
-                   {(category.stat_template || Object.keys(detailPlayer.stats || {})).map(key => {
-                     const val = detailPlayer.stats?.[key] || "0";
-                     const isZero = val === "0" || val === 0;
-                     
-                     return (
-                       <div key={key} className={`p-3 rounded-lg border flex justify-between items-center ${isZero ? 'bg-slate-800/50 border-slate-700 text-slate-500' : 'bg-slate-800 border-slate-600'}`}>
-                         <span className="text-xs text-slate-400 uppercase tracking-wider">{key}</span>
-                         <span className={`text-lg font-bold ${isZero ? 'text-slate-600' : 'text-white'}`}>{val}</span>
-                       </div>
-                     );
-                   })}
-                </div>
-
-
-                <div className="mt-8 text-center">
-                  <button 
-                    onClick={() => {
-                        handleSelect(detailPlayer.id); // Add to selection
-                        setDetailPlayer(null);     // Close modal
-                    }}
-                    className="w-full py-3 bg-gold text-slate-900 font-bold rounded-xl hover:bg-yellow-500 transition-colors shadow-lg shadow-gold/20"
-                  >
-                    SELECT AS GOAT 🐐
-                  </button>
-                </div>
-
-                <CommentSection categoryId={categoryId} playerId={detailPlayer.id} />
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Submit Button (Fixed Bottom) */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-slate-900 via-slate-900 to-transparent">
@@ -304,7 +263,7 @@ const Vote = ({ user, setShowAuthModal }) => {
             ${isFull ? 'bg-gradient-to-r from-gold to-yellow-600 text-slate-900 hover:scale-105 hover:shadow-gold/20' : 'bg-slate-700 text-slate-500 cursor-not-allowed'}
           `}
         >
-          {submitting ? 'CASTING VOTE...' : isFull ? 'CONFIRM GOATs 🏆' : `PICK ${3 - Object.values(selected).filter(v=>v).length} MORE`}
+          {submitting ? '투표 반영 중...' : isFull ? 'GOAT 확정 및 투표 완료 🏆' : `${3 - Object.values(selected).filter(v=>v).length}명 더 선택하세요`}
         </button>
       </div>
     </div>

@@ -1,0 +1,2 @@
+RESOLVED: Michael_Jordan_in_2014.jpg -> https://commons.wikimedia.org/wiki/Special:Redirect/file/Michael_Jordan_in_2014.jpg
+RESOLVED: LeBron_James_-_51959723161.jpg -> https://commons.wikimedia.org/wiki/Special:Redirect/file/LeBron_James_-_51959723161.jpg

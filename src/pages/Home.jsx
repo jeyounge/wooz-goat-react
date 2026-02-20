@@ -23,16 +23,16 @@ const Home = () => {
     setLoading(false);
   };
 
-  if (loading) return <div className="text-center py-20 animate-pulse text-gold">Loading Arena...</div>;
+  if (loading) return <div className="text-center py-20 animate-pulse text-gold">경기장 입장 중...</div>;
 
   return (
     <div className="py-10">
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-6xl font-black mb-4 italic tracking-tight">
-          WHO IS THE <span className="text-gold">G.O.A.T</span>?
+          역대 <span className="text-gold">최고(GOAT)</span>는 누구인가?
         </h1>
         <p className="text-slate-400 text-lg md:text-xl max-w-2xl mx-auto">
-          The debate never ends. Vote for the greatest legends in sports history and defend your pick.
+          논쟁을 끝낼 시간입니다. 당신의 GOAT에게 투표하고 증명하세요.
         </p>
       </div>
 
@@ -50,7 +50,7 @@ const Home = () => {
                 <span className="text-6xl mb-4 block filter drop-shadow-lg animate-float">{cat.icon}</span>
                 <h2 className="text-3xl font-bold text-white uppercase tracking-widest text-shadow">{cat.name}</h2>
                 <div className="mt-4 opacity-0 group-hover:opacity-100 transition-opacity text-gold font-bold flex items-center justify-center gap-2">
-                  ENTER ARENA <span>→</span>
+                  투표하러 입장하기 <span>→</span>
                 </div>
               </div>
             </motion.div>

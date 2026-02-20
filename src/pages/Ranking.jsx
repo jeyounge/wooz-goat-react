@@ -66,14 +66,14 @@ const Ranking = () => {
     }
   };
 
-  if (loading) return <div className="text-center py-20 animate-pulse text-gold">Crunching Numbers...</div>;
+  if (loading) return <div className="text-center py-20 animate-pulse text-gold">랭킹 계산 중...</div>;
 
   const currentList = rankings[activeTab] || [];
 
   return (
     <div className="pb-20">
       <h1 className="text-4xl font-black text-center mb-8 italic tracking-tighter">
-        HALL OF <span className="text-gold">FAME</span>
+        명예의 <span className="text-gold">전당</span>
       </h1>
 
       {/* Category Tabs */}
@@ -126,7 +126,7 @@ const Ranking = () => {
                <div className="flex items-center gap-2">
                  <h3 className="font-bold text-lg truncate">{player.name}</h3>
                  {player.is_active && (
-                   <span className="text-[10px] bg-green-900/50 text-green-400 px-1.5 py-0.5 rounded border border-green-800">ACTIVE</span>
+                   <span className="text-[10px] bg-green-900/50 text-green-400 px-1.5 py-0.5 rounded border border-green-800">현역</span>
                  )}
                </div>
                <p className="text-xs text-slate-400 truncate">{player.team}</p>
@@ -142,14 +142,14 @@ const Ranking = () => {
             {/* Total Score */}
             <div className="text-right">
               <div className="text-2xl font-black text-white">{player.score.toLocaleString()}</div>
-              <div className="text-[10px] text-slate-500 uppercase tracking-wider">Points</div>
+              <div className="text-[10px] text-slate-500 uppercase tracking-wider">점 (Points)</div>
             </div>
           </motion.div>
         ))}
 
         {currentList.length === 0 && (
           <div className="text-center py-10 text-slate-500">
-            No votes yet. Be the first to pick the GOAT!
+            아직 투표가 없습니다. 첫 번째 투표자가 되어보세요!
           </div>
         )}
       </div>
