@@ -7,6 +7,7 @@ import Home from './pages/Home';
 import Vote from './pages/Vote';
 import Ranking from './pages/Ranking';
 import PlayerDetail from './pages/PlayerDetail';
+import Compare from './pages/Compare';
 import AuthModal from './components/AuthModal';
 
 function App() {
@@ -43,6 +44,7 @@ function App() {
               </Link>
               <nav className="flex items-center gap-6 text-sm font-medium">
                 <Link to="/" className="hover:text-gold transition-colors">홈</Link>
+                <Link to="/compare" className="hover:text-gold transition-colors">비교</Link>
                 <Link to="/ranking" className="hover:text-gold transition-colors">랭킹</Link>
                 
                 {user ? (
@@ -67,6 +69,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/vote/:categoryId" element={<Vote user={user} setShowAuthModal={setShowAuthModal} />} />
               <Route path="/player/:playerId" element={<PlayerDetail />} />
+              <Route path="/compare" element={<Compare />} />
               <Route path="/ranking" element={<Ranking />} />
             </Routes>
           </main>
